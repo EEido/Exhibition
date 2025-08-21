@@ -1,0 +1,48 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  //output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id        String    @id @default(uuid())
+  username  String    @unique
+  email     String    @unique
+  password  String    // Hashed password
+  bio       String?   // Optional bio
+  avatarUrl String?   // Optional URL for profile picture
+  role      Role      @default(USER)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  posts     Post[]    // Relation to Post model
+
+  @@map("users") // Maps this model to a table named "users" in the database
+}
+
+model Post {
+  id        String   @id @default(uuid())
+  title     String?  // Optional title for the post
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  author    User     @relation(fields: [authorId], references: [id])
+  authorId  String   // Foreign key to User
+  isPublic  Boolean  @default(true) // For future public/private post feature
+
+  @@map("posts") // Maps this model to a table named "posts" in the database
+}
